@@ -2,17 +2,34 @@
 
 # TizenForge Firewall
 
-> Most of the code and the documentation in this repository were written with AI tools.
+Decide which apps can send data from your Samsung TV. When a new app tries to connect, use your remote to block it, allow it for an hour or allow it permanently.
 
-A firewall for Samsung Tizen TVs. The TV stays connected to WiFi, and only the apps that the user selects have network access.
-
-The package has three apps. `io.github.tizenforge.firewall` is a service that starts at boot with the `root` context. It owns the rules. `io.github.tizenforge.firewall.ui` is the screen where the user turns the firewall on or off and changes the rules. `io.github.tizenforge.firewall.ask` is the question about a new app.
-
-To install it, run `tizenforge setup --with firewall`. The [setup guide](https://tizenforge.github.io/setup.html) shows the steps.
-
-![The list of your apps. A line goes from each app to an orange wall. The line of a blocked app stops at the wall, and the line of an online app goes through it](docs/app.jpg)
+![Aptoide TV stops at the wall. The lines for four allowed apps cross it. Wholphin must ask first.](docs/app.jpg)
 
 *The pictures show example data. App names and icons belong to their owners.*
+
+## Install Firewall
+
+Use a Linux PC and the [development CLI](https://github.com/TizenForge/tizenforge#getting-started). Firewall needs root to install, run and uninstall. You can keep Samsung Home.
+
+```sh
+tizenforge check --root
+tizenforge install firewall
+```
+
+Continue only if the root check succeeds. On a new install, answer **y** to allow root and start the service with the TV. Answer **n** to cancel installation.
+
+**Filtering starts off.** Open Firewall on the TV and select **Turn on**. The default rules block Samsung packages. This can affect the store, sign-in and TV updates. You can allow individual packages under **On the TV**.
+
+Firewall filters outgoing traffic. Other devices can still reach your TV. See [Limits](docs/limits.md) for startup delays and exceptions.
+
+## Turn off or remove Firewall
+
+Use the switch to stop filtering and keep your rules. Uninstalling deletes the rules. Restart the TV after removal if filtering was on. Active rules can remain until then.
+
+```sh
+tizenforge uninstall io.github.tizenforge.firewall --root
+```
 
 ## On and Off
 
@@ -61,6 +78,8 @@ The keys do this:
 
 ## How it works
 
+The service `io.github.tizenforge.firewall` owns the rules. The settings screen is `io.github.tizenforge.firewall.ui`. The app `io.github.tizenforge.firewall.ask` displays the prompt for a new app.
+
 The service moves the processes of the selected apps into a `net_cls` cgroup. A chain of iptables lets only this group, the loopback interface, DHCP, the answers of sshd and sdbd, and the first answer to a TCP connection pass. By default, the programs `connmand`, `vd-net-config`, `sc_init_instance` and `sdbd` also have network access. [Design](docs/design.md) describes the rules, the default programs and the files.
 
 The apps of the package have the metadata `http://samsung.com/tv/metadata/use.network` set to `false`, so the TV opens them without a network connection.
@@ -80,6 +99,8 @@ The firewall filters only outgoing packets, and its rules start only when the se
 ## Build
 
 `nix build` makes the package `io.github.tizenforge.firewall`. To build a change with cargo and start it on the TV, run `tizenforge run --root . --dev`. This uses the `loader` and `platform` folders beside this one. A site with its own package IDs uses `firewall.lib.package { prefix = "org.example"; }` in its flake.
+
+> Most of the code and the documentation in this repository were written with AI tools.
 
 ## License
 
