@@ -1,4 +1,5 @@
-import { Look, Line, Gear, Chevron, Check, Switch, Layer, Badge, AppCard, Lane } from "parts.slint";
+import { Theme, Label, Line, Gear, Chevron, SwitchButton, IconButton, Button, Layer, Scrim, Badge, KeyCap, MenuRow, Switch } from "@tizenforge";
+import { Wall, AppCard, Lane } from "parts.slint";
 export { AppCard, Lane }
 
 export struct Scope {
@@ -29,24 +30,24 @@ component LaneRow inherits Rectangle {
     in property <string> act;
     in property <string> hint;
 
-    property <color> fg: self.focused ? Look.ink : lane.state == 0 ? #ffffffd8 : white;
-    property <color> fg2: self.focused ? #0b0d11b0 : #ffffff90;
-    property <color> stroke: lane.state == 1 ? Look.online : #5b6473;
+    property <color> fg: self.focused ? Theme.ink : lane.state == 0 ? Theme.soft : Theme.text;
+    property <color> fg2: self.focused ? Theme.ink-soft : Theme.dim;
+    property <color> stroke: lane.state == 1 ? Theme.info : Wall.still;
     property <length> thick: self.focused ? 6px : 4px;
     property <length> mid: self.height / 2;
     property <float> lit: lane.state == 1 ? 1 : 0;
-    animate lit { duration: root.jump ? 0ms : Look.cross; easing: ease-in-out; }
+    animate lit { duration: root.jump ? 0ms : Wall.cross; easing: ease-in-out; }
 
     HorizontalLayout {
-        x: Look.margin - 18px + root.lane.depth * 48px;
+        x: Theme.margin - 18px + root.lane.depth * 48px;
         width: root.wall - 3px - self.x;
         padding-top: 4px;
         padding-bottom: 4px;
         spacing: 20px;
         Rectangle {
             horizontal-stretch: 0;
-            border-radius: 22px;
-            background: root.focused ? white : transparent;
+            border-radius: Theme.radius;
+            background: root.focused ? Theme.focus-fill : transparent;
             HorizontalLayout {
                 padding-left: 18px;
                 padding-right: 26px;
@@ -57,17 +58,24 @@ component LaneRow inherits Rectangle {
                         width: 60px;
                         height: 60px;
                         if root.lane.kind == 0: Badge {
-                            data: root.lane.card;
+                            size: 60px;
+                            data: {
+                                logo: root.lane.card.icon,
+                                has-logo: root.lane.card.has-icon,
+                                whole: root.lane.card.whole,
+                                face: root.lane.card.face,
+                                letter: root.lane.card.letter,
+                            };
                             opacity: root.focused ? 1 : 0.6 + 0.4 * root.lit;
                         }
                         if root.lane.kind == 1: Rectangle {
                             border-radius: 14px;
                             border-width: 2px;
-                            border-color: root.focused ? #0b0d1159 : #ffffff40;
+                            border-color: root.focused ? Theme.ink.with-alpha(0.35) : Theme.text.with-alpha(0.3);
                             Text {
                                 text: root.lane.count;
-                                font-family: Look.font;
-                                font-size: 24px;
+                                font-family: Theme.font;
+                                font-size: Theme.note;
                                 font-weight: 600;
                                 color: root.fg;
                             }
@@ -76,7 +84,7 @@ component LaneRow inherits Rectangle {
                             width: 12px;
                             height: 12px;
                             border-radius: 6px;
-                            background: root.focused ? Look.ink : #ffffff59;
+                            background: root.focused ? Theme.ink : Theme.dim;
                         }
                     }
                 }
@@ -86,22 +94,22 @@ component LaneRow inherits Rectangle {
                         alignment: start;
                         if root.lane.before != "": Text {
                             text: root.lane.before;
-                            font-family: Look.font;
-                            font-size: 27px;
+                            font-family: Theme.font;
+                            font-size: Theme.body;
                             color: root.fg2;
                         }
                         Text {
                             text: root.lane.name;
-                            font-family: Look.font;
-                            font-size: 27px;
+                            font-family: Theme.font;
+                            font-size: Theme.body;
                             font-weight: 600;
                             color: root.fg;
                         }
                     }
                     if root.lane.sub != "": Text {
                         text: root.lane.sub;
-                        font-family: Look.font;
-                        font-size: 20px;
+                        font-family: Theme.font;
+                        font-size: Theme.small;
                         color: root.fg2;
                     }
                 }
@@ -130,7 +138,7 @@ component LaneRow inherits Rectangle {
                     width: root.thick + 2px;
                     height: self.width;
                     border-radius: self.width / 2;
-                    background: Look.wall;
+                    background: Theme.accent;
                     opacity: max(0.05, 1 - i * 22px / max(1px, parent.width));
                 }
             }
@@ -138,15 +146,15 @@ component LaneRow inherits Rectangle {
         if root.lane.note != "": Text {
             vertical-alignment: center;
             text: root.lane.note;
-            font-family: Look.font;
-            font-size: 22px;
-            color: root.lane.tried || root.lane.important ? Look.accent : Look.soft;
+            font-family: Theme.font;
+            font-size: Theme.note;
+            color: root.lane.tried || root.lane.important ? Theme.accent : Theme.soft;
         }
         if root.lane.note != "": Rectangle {
             width: 40px;
             Rectangle {
                 height: root.thick;
-                background: root.lane.tried ? Look.wall : root.stroke;
+                background: root.lane.tried ? Theme.accent : root.stroke;
             }
         }
     }
@@ -157,14 +165,14 @@ component LaneRow inherits Rectangle {
         y: root.mid - self.height / 2;
         width: 3px;
         height: 52px * root.lit;
-        background: Look.inside;
+        background: Wall.inside;
     }
     Rectangle {
         x: root.wall;
         y: root.mid - self.height / 2;
         width: 3px;
         height: 52px * root.lit;
-        background: Look.outside;
+        background: Wall.outside;
     }
     Rectangle {
         x: root.wall - 9px;
@@ -172,14 +180,14 @@ component LaneRow inherits Rectangle {
         width: 12px;
         height: 40px * (1 - root.lit);
         border-radius: 4px;
-        background: Look.wall;
+        background: Theme.accent;
     }
     Rectangle {
         x: root.wall - 5px;
         y: root.mid - self.height / 2;
         width: 118px * root.lit;
         height: root.thick;
-        background: Look.online;
+        background: Theme.info;
     }
     Rectangle {
         x: root.wall + 110px;
@@ -187,7 +195,7 @@ component LaneRow inherits Rectangle {
         width: 18px;
         height: 18px;
         border-radius: 9px;
-        background: Look.online;
+        background: Theme.info;
         opacity: max(0, root.lit * 3 - 2);
     }
     if root.lane.state == 2: Rectangle {
@@ -197,7 +205,7 @@ component LaneRow inherits Rectangle {
             y: root.mid - 2px;
             width: 10px;
             height: 4px;
-            background: Look.online;
+            background: Theme.info;
         }
         Rectangle {
             x: 107px;
@@ -206,7 +214,7 @@ component LaneRow inherits Rectangle {
             height: 14px;
             border-radius: 7px;
             border-width: 3px;
-            border-color: Look.online;
+            border-color: Theme.info;
         }
     }
 
@@ -214,40 +222,29 @@ component LaneRow inherits Rectangle {
         x: root.wall + 152px;
         baseline: root.mid + 8px;
         text: "Online" + root.lane.left;
-        font-size: 24px;
+        font-size: Theme.note;
         opacity: root.lit;
     }
     if root.focused: Rectangle {
         x: root.wall + 152px;
-        Rectangle {
+        cap := KeyCap {
             x: 0;
-            y: root.mid - 35px;
-            width: 50px;
-            height: 32px;
-            border-radius: 8px;
-            border-width: 2px;
-            border-color: white;
-            Text {
-                text: "OK";
-                font-family: Look.font;
-                font-size: 18px;
-                font-weight: 600;
-                color: white;
-            }
+            y: root.mid - 37px;
+            text: "OK";
         }
         Line {
-            x: 62px;
+            x: cap.width + 12px;
             baseline: root.mid - 11px;
             text: root.act;
-            font-size: 24px;
+            font-size: Theme.note;
             font-weight: 600;
         }
         Line {
             x: 0;
             baseline: root.mid + 26px;
             text: root.hint;
-            font-size: 20px;
-            color: Look.soft;
+            font-size: Theme.small;
+            color: Theme.soft;
         }
     }
 }
@@ -256,7 +253,7 @@ export component AppWindow inherits Window {
     width: 1920px;
     height: 1080px;
     title: "Firewall";
-    background: Look.inside;
+    background: Wall.inside;
     forward-focus: keys;
 
     in property <bool> on;
@@ -301,16 +298,16 @@ export component AppWindow inherits Window {
         Rectangle {
             x: root.wall;
             width: root.width - root.wall;
-            background: Look.outside;
+            background: Wall.outside;
         }
         Rectangle {
             x: root.wall - 3px;
             width: 6px;
-            background: Look.wall;
+            background: Theme.accent;
         }
         list := Rectangle {
             property <length> top: root.scroll * 1px;
-            animate top { duration: root.jump ? 0ms : Look.scroll; easing: ease-out; }
+            animate top { duration: root.jump ? 0ms : Theme.scroll; easing: ease-out; }
             y: 156px;
             height: root.height - self.y;
             clip: true;
@@ -320,12 +317,12 @@ export component AppWindow inherits Window {
                 height: 92px;
                 if lane.y > root.scroll - 1000 && lane.y < root.scroll + 2000: Rectangle {
                     if lane.heading != "": Line {
-                        x: Look.margin;
+                        x: Theme.margin;
                         baseline: -20px;
                         text: lane.heading;
-                        font-size: 24px;
+                        font-size: Theme.note;
                         font-weight: 600;
-                        color: Look.soft;
+                        color: Theme.soft;
                     }
                     LaneRow {
                         lane: lane;
@@ -338,11 +335,11 @@ export component AppWindow inherits Window {
                 }
             }
             if root.end-note != "": Line {
-                x: Look.margin;
+                x: Theme.margin;
                 baseline: root.end * 1px - list.top + 56px;
                 text: root.end-note;
-                font-size: 24px;
-                color: Look.soft;
+                font-size: Theme.note;
+                color: Theme.soft;
             }
         }
         // More rows follow below the screen.
@@ -353,16 +350,16 @@ export component AppWindow inherits Window {
             Rectangle {
                 x: 0;
                 width: root.wall - 12px;
-                background: @linear-gradient(180deg, #0d0f1300 0%, #0d0f13 100%);
+                background: @linear-gradient(180deg, Wall.inside.with-alpha(0) 0%, Wall.inside 100%);
             }
             Rectangle {
                 x: root.wall + 3px;
                 width: root.width - self.x;
-                background: @linear-gradient(180deg, #1a212d00 0%, #1a212d 100%);
+                background: @linear-gradient(180deg, Wall.outside.with-alpha(0) 0%, Wall.outside 100%);
             }
         }
         HorizontalLayout {
-            x: Look.margin - 26px;
+            x: Theme.margin - 26px;
             y: 54px;
             height: 60px;
             alignment: start;
@@ -370,8 +367,8 @@ export component AppWindow inherits Window {
             for name[i] in ["Your apps", "On the TV", "Tried to connect"]: Rectangle {
                 property <bool> focused: root.plain && root.focus-area == 3 && root.tab == i;
                 border-radius: 30px;
-                background: self.focused ? white : root.tab == i ? #ffffff24 : transparent;
-                animate background { duration: Look.focus; easing: ease-out; }
+                background: self.focused ? Theme.focus-fill : root.tab == i ? Theme.fill : transparent;
+                animate background { duration: Theme.focus; easing: ease-out; }
                 HorizontalLayout {
                     padding-left: 26px;
                     padding-right: 26px;
@@ -379,61 +376,37 @@ export component AppWindow inherits Window {
                     Text {
                         vertical-alignment: center;
                         text: name;
-                        font-family: Look.font;
-                        font-size: 28px;
+                        font-family: Theme.font;
+                        font-size: Theme.body;
                         font-weight: root.tab == i ? 600 : 400;
-                        color: focused ? Look.ink : root.tab == i ? white : Look.soft;
+                        color: focused ? Theme.ink : root.tab == i ? white : Theme.soft;
                     }
                     Text {
                         vertical-alignment: center;
                         text: root.counts[i];
-                        font-family: Look.font;
-                        font-size: 22px;
-                        color: focused ? #0b0d11b0 : i == 2 && root.counts[i] > 0 ? Look.accent : Look.faint;
+                        font-family: Theme.font;
+                        font-size: Theme.note;
+                        color: focused ? Theme.ink-soft : i == 2 && root.counts[i] > 0 ? Theme.accent : Theme.dim;
                     }
                 }
             }
         }
         // The gate in the wall switches the firewall off.
-        Rectangle {
-            property <bool> focused: root.plain && root.focus-area == 1;
+        SwitchButton {
             x: root.wall - self.width / 2;
             y: 48px;
-            width: 176px;
-            height: 72px;
-            border-radius: 36px;
-            background: self.focused ? white : #2a2023;
+            focused: root.plain && root.focus-area == 1;
+            ground: Wall.inside;
             border-width: self.focused ? 0px : 3px;
-            border-color: Look.wall;
-            animate background { duration: Look.focus; easing: ease-out; }
-            Line {
-                x: 32px;
-                baseline: 44px;
-                text: "On";
-                font-size: 26px;
-                font-weight: 600;
-                color: parent.focused ? Look.ink : white;
-            }
-            Switch {
-                x: 88px;
-                checked: true;
-                focused: parent.focused;
-            }
+            border-color: Theme.accent;
         }
     }
 
-    Rectangle {
-        property <bool> focused: root.plain && root.focus-area == 2;
-        x: root.width - Look.margin - self.width;
+    IconButton {
+        x: root.width - Theme.margin - self.width;
         y: 48px;
-        width: 72px;
-        height: 72px;
-        border-radius: 36px;
-        background: self.focused ? white : #ffffff14;
-        animate background { duration: Look.focus; easing: ease-out; }
-        Gear {
-            ink: parent.focused ? Look.ink : white;
-        }
+        focused: root.plain && root.focus-area == 2;
+        Gear { ink: parent.ink; }
     }
 
     // Without the firewall there is no wall.
@@ -451,7 +424,7 @@ export component AppWindow inherits Window {
             baseline: 560px;
             horizontal-alignment: center;
             text: "The firewall is off";
-            font-size: 44px;
+            font-size: Theme.title;
             font-weight: 600;
         }
         Line {
@@ -459,24 +432,13 @@ export component AppWindow inherits Window {
             baseline: 612px;
             horizontal-alignment: center;
             text: "All apps can use the network. Turn it on to choose the apps.";
-            font-size: 26px;
-            color: Look.soft;
+            font-size: Theme.body;
+            color: Theme.soft;
         }
-        Rectangle {
-            property <bool> focused: root.plain && root.focus-area == 0;
+        Button {
             y: 676px;
-            width: 260px;
-            height: 80px;
-            border-radius: 40px;
-            background: self.focused ? white : #ffffff1f;
-            animate background { duration: Look.focus; easing: ease-out; }
-            Text {
-                text: "Turn on";
-                font-family: Look.font;
-                font-size: 28px;
-                font-weight: 600;
-                color: parent.focused ? Look.ink : white;
-            }
+            text: "Turn on";
+            focused: root.plain && root.focus-area == 0;
         }
     }
 
@@ -493,9 +455,9 @@ export component AppWindow inherits Window {
             horizontal-alignment: root.on ? left : center;
             vertical-alignment: center;
             text: root.problem;
-            font-family: Look.font;
-            font-size: 21px;
-            color: Look.accent;
+            font-family: Theme.font;
+            font-size: Theme.note;
+            color: Theme.accent;
             wrap: word-wrap;
             overflow: elide;
         }
@@ -503,49 +465,37 @@ export component AppWindow inherits Window {
 
     Layer {
         shown: root.settings-open;
-        Rectangle {
-            background: #000000a0;
-        }
+        Scrim { }
         Rectangle {
             x: root.width - self.width;
-            width: 720px;
-            background: Look.panel;
+            width: 640px;
+            background: Theme.panel;
             Line {
                 x: 56px;
                 baseline: 126px;
                 text: "Settings";
-                font-size: 44px;
+                font-size: Theme.title;
                 font-weight: 600;
             }
-            Rectangle {
+            MenuRow {
                 x: 32px;
                 y: 176px;
                 width: parent.width - 64px;
-                height: 76px;
-                border-radius: 18px;
-                background: white;
-                Line {
-                    x: 24px;
-                    baseline: 48px;
-                    text: "WiFi waits for the firewall";
-                    font-size: 27px;
-                    font-weight: 600;
-                    color: Look.ink;
-                }
-                Switch {
-                    x: parent.width - 24px - self.width;
-                    checked: root.wifi-waits;
-                    focused: true;
+                text: "WiFi waits for the firewall";
+                focused: true;
+                VerticalLayout {
+                    alignment: center;
+                    Switch { checked: root.wifi-waits; focused: true; }
                 }
             }
             Text {
                 x: 56px;
-                y: 276px;
+                y: 268px;
                 width: parent.width - 112px;
                 text: "WiFi stays off at each start of the TV until the firewall runs. Switch this off before you remove the firewall.";
-                font-family: Look.font;
-                font-size: 22px;
-                color: Look.soft;
+                font-family: Theme.font;
+                font-size: Theme.note;
+                color: Theme.soft;
                 wrap: word-wrap;
             }
         }
@@ -553,29 +503,27 @@ export component AppWindow inherits Window {
 
     Layer {
         shown: root.panel-open;
-        Rectangle {
-            background: #000000b8;
-        }
+        Scrim { }
         panel := Rectangle {
             property <length> part: (self.width - 128px + 10px) / max(1, root.scopes.length);
             property <length> below: root.scopes.length > 1 ? 372px : 288px;
             x: root.width - self.width;
             width: 1060px;
-            background: Look.panel;
+            background: Theme.panel;
             Line {
                 x: 64px;
                 baseline: 96px;
                 text: "Rule for";
-                font-size: 26px;
-                color: Look.soft;
+                font-size: Theme.body;
+                color: Theme.soft;
             }
             Rectangle {
                 x: 64px;
                 y: 116px;
                 width: parent.width - 128px;
                 height: 132px;
-                border-radius: 28px;
-                background: #ffffff14;
+                border-radius: Theme.panel-radius;
+                background: Theme.fill;
                 if root.scope > 0: Chevron {
                     x: 28px;
                     transform-rotation: 180deg;
@@ -591,18 +539,18 @@ export component AppWindow inherits Window {
                     Text {
                         horizontal-alignment: center;
                         text: root.rule-name;
-                        font-family: Look.font;
-                        font-size: 36px;
+                        font-family: Theme.font;
+                        font-size: Theme.lead;
                         font-weight: 600;
-                        color: white;
+                        color: Theme.text;
                         overflow: elide;
                     }
                     if root.rule-note != "": Text {
                         horizontal-alignment: center;
                         text: root.rule-note;
-                        font-family: Look.font;
-                        font-size: 22px;
-                        color: Look.soft;
+                        font-family: Theme.font;
+                        font-size: Theme.note;
+                        color: Theme.soft;
                         overflow: elide;
                     }
                 }
@@ -616,7 +564,7 @@ export component AppWindow inherits Window {
                 Rectangle {
                     y: 0;
                     height: 5px;
-                    background: i == root.scope ? Look.wall : #ffffff2e;
+                    background: i == root.scope ? Theme.accent : Theme.text.with-alpha(0.2);
                 }
                 Line {
                     x: 0;
@@ -624,60 +572,32 @@ export component AppWindow inherits Window {
                     overflow: elide;
                     baseline: 38px;
                     text: item.name;
-                    font-size: 22px;
+                    font-size: Theme.small;
                     font-weight: i == root.scope ? 600 : 400;
-                    color: i == root.scope ? white : Look.soft;
+                    color: i == root.scope ? white : Theme.soft;
                 }
                 Line {
                     x: 0;
                     baseline: 66px;
                     text: item.size;
-                    font-size: 20px;
-                    color: Look.faint;
+                    font-size: Theme.small;
+                    color: Theme.dim;
                 }
             }
-            for item[i] in root.choices: Rectangle {
-                property <bool> focused: i == root.choice;
+            for item[i] in root.choices: MenuRow {
                 x: 64px;
-                y: panel.below + i * 76px;
+                y: panel.below + i * Theme.menu-pitch;
                 width: parent.width - 128px;
-                height: 68px;
-                border-radius: 18px;
-                background: self.focused ? white : transparent;
-                HorizontalLayout {
-                    padding-left: 28px;
-                    padding-right: 28px;
-                    spacing: 20px;
-                    Text {
-                        horizontal-stretch: 1;
-                        vertical-alignment: center;
-                        text: item.label;
-                        font-family: Look.font;
-                        font-size: 28px;
-                        font-weight: focused ? 600 : 400;
-                        color: focused ? Look.ink : white;
-                    }
-                    if item.note != "": Text {
-                        vertical-alignment: center;
-                        text: item.note;
-                        font-family: Look.font;
-                        font-size: 22px;
-                        color: focused ? #0b0d11b0 : Look.soft;
-                    }
-                    VerticalLayout {
-                        alignment: center;
-                        Check {
-                            opacity: item.active ? 1 : 0;
-                            ink: focused ? Look.ink : Look.accent;
-                        }
-                    }
-                }
+                text: item.label;
+                note: item.note;
+                checked: item.active;
+                focused: i == root.choice;
             }
             if root.rules.length > 0: Line {
                 x: 64px;
                 baseline: 724px;
                 text: root.rules-title;
-                font-size: 26px;
+                font-size: Theme.body;
                 font-weight: 600;
             }
             if root.rules.length > 0: Line {
@@ -686,11 +606,11 @@ export component AppWindow inherits Window {
                 horizontal-alignment: right;
                 baseline: 724px;
                 text: "The longest name with a rule wins";
-                font-size: 20px;
-                color: Look.faint;
+                font-size: Theme.small;
+                color: Theme.dim;
             }
             for item[i] in root.rules: Rectangle {
-                property <color> ink: item.kind == 1 ? Look.online : item.kind == 0 ? Look.wall : #5b6473;
+                property <color> ink: item.kind == 1 ? Theme.info : item.kind == 0 ? Theme.accent : Theme.dim;
                 x: 64px;
                 y: 752px + i * 56px;
                 width: parent.width - 128px;
@@ -700,7 +620,7 @@ export component AppWindow inherits Window {
                     y: 28px;
                     width: 2px;
                     height: 56px;
-                    background: #ffffff2e;
+                    background: Theme.text.with-alpha(0.2);
                 }
                 Rectangle {
                     x: 6px;
@@ -709,7 +629,7 @@ export component AppWindow inherits Window {
                     border-radius: 10px;
                     border-width: 3px;
                     border-color: parent.ink;
-                    background: item.wins ? parent.ink : Look.panel;
+                    background: item.wins ? parent.ink : Theme.panel;
                 }
                 Line {
                     x: 48px;
@@ -717,18 +637,18 @@ export component AppWindow inherits Window {
                     overflow: elide;
                     baseline: 36px;
                     text: item.name;
-                    font-size: 24px;
+                    font-size: Theme.note;
                     font-weight: item.wins ? 600 : 400;
-                    color: item.wins ? white : Look.soft;
+                    color: item.wins ? white : Theme.soft;
                 }
                 Line {
                     width: parent.width;
                     horizontal-alignment: right;
                     baseline: 36px;
                     text: item.rule;
-                    font-size: 22px;
+                    font-size: Theme.note;
                     font-weight: item.wins ? 600 : 400;
-                    color: item.wins ? white : Look.faint;
+                    color: item.wins ? white : Theme.dim;
                 }
             }
         }

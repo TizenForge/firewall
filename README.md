@@ -10,7 +10,7 @@ The package has three apps. `io.github.tizenforge.firewall` is a service that st
 
 To install it, run `tizenforge setup --with firewall`. The [setup guide](https://tizenforge.github.io/setup.html) shows the steps.
 
-![The list of your apps. The line of a blocked app stops at the wall, and the line of an online app goes through it](docs/app.jpg)
+![The list of your apps. A line goes from each app to an orange wall. The line of a blocked app stops at the wall, and the line of an online app goes through it](docs/app.jpg)
 
 *The pictures show example data. App names and icons belong to their owners.*
 
@@ -55,7 +55,7 @@ The keys do this:
 - OK on a name with `*` only opens or closes it, so one press never changes many packages. Right also opens a name, and Left closes it.
 - Hold OK for the rule: allow, allow for 1 hour, block, or no own rule. Left and Right select how much of the name the rule has, from one package to all packages with the same start. The panel shows how many packages the rule covers and which rule decides now. `No own rule` removes the rule, so that a wider rule decides or the TV asks.
 
-![The rule of an app: allow, allow for 1 hour, block or no own rule](docs/rule.jpg)
+![The rule of F-Droid with four choices: allow, allow for 1 hour, block, and no own rule. Block has the check mark](docs/rule.jpg)
 
 `No rule` beside an app means that it has no window, so the TV does not ask about it. Allow it here if it needs the network. The settings have the WiFi option.
 

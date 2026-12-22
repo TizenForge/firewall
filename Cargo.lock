@@ -3946,7 +3946,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 [[package]]
 name = "tizenforge-app"
 version = "0.1.0"
-source = "git+https://github.com/TizenForge/platform.git#d473f17514d6ffdf5922b2eecdb69391d196989e"
+source = "git+https://github.com/TizenForge/platform.git#d24bcc377caf2c9c9d88c6f29121e7c14ea8273a"
 dependencies = [
  "libc",
  "log",
@@ -3956,7 +3956,7 @@ dependencies = [
 [[package]]
 name = "tizenforge-dialog"
 version = "0.1.0"
-source = "git+https://github.com/TizenForge/platform.git#d473f17514d6ffdf5922b2eecdb69391d196989e"
+source = "git+https://github.com/TizenForge/platform.git#d24bcc377caf2c9c9d88c6f29121e7c14ea8273a"
 dependencies = [
  "image",
  "log",
@@ -3965,6 +3965,7 @@ dependencies = [
  "tizenforge-app",
  "tizenforge-slint",
  "tizenforge-system",
+ "tizenforge-ui",
 ]
 
 [[package]]
@@ -3998,12 +3999,13 @@ dependencies = [
  "tizenforge-packages",
  "tizenforge-slint",
  "tizenforge-system",
+ "tizenforge-ui",
 ]
 
 [[package]]
 name = "tizenforge-packages"
 version = "0.1.0"
-source = "git+https://github.com/TizenForge/platform.git#d473f17514d6ffdf5922b2eecdb69391d196989e"
+source = "git+https://github.com/TizenForge/platform.git#d24bcc377caf2c9c9d88c6f29121e7c14ea8273a"
 dependencies = [
  "libc",
  "log",
@@ -4014,7 +4016,7 @@ dependencies = [
 [[package]]
 name = "tizenforge-slint"
 version = "0.1.0"
-source = "git+https://github.com/TizenForge/platform.git#d473f17514d6ffdf5922b2eecdb69391d196989e"
+source = "git+https://github.com/TizenForge/platform.git#d24bcc377caf2c9c9d88c6f29121e7c14ea8273a"
 dependencies = [
  "fontique",
  "i-slint-core",
@@ -4028,7 +4030,7 @@ dependencies = [
 [[package]]
 name = "tizenforge-sys"
 version = "0.1.0"
-source = "git+https://github.com/TizenForge/platform.git#d473f17514d6ffdf5922b2eecdb69391d196989e"
+source = "git+https://github.com/TizenForge/platform.git#d24bcc377caf2c9c9d88c6f29121e7c14ea8273a"
 dependencies = [
  "libc",
  "libloading",
@@ -4037,7 +4039,7 @@ dependencies = [
 [[package]]
 name = "tizenforge-system"
 version = "0.1.0"
-source = "git+https://github.com/TizenForge/platform.git#d473f17514d6ffdf5922b2eecdb69391d196989e"
+source = "git+https://github.com/TizenForge/platform.git#d24bcc377caf2c9c9d88c6f29121e7c14ea8273a"
 dependencies = [
  "libc",
  "log",
@@ -4047,9 +4049,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "tizenforge-ui"
+version = "0.1.0"
+source = "git+https://github.com/TizenForge/platform.git#d24bcc377caf2c9c9d88c6f29121e7c14ea8273a"
+
+[[package]]
 name = "tizenforge-window"
 version = "0.1.0"
-source = "git+https://github.com/TizenForge/platform.git#d473f17514d6ffdf5922b2eecdb69391d196989e"
+source = "git+https://github.com/TizenForge/platform.git#d24bcc377caf2c9c9d88c6f29121e7c14ea8273a"
 dependencies = [
  "glow",
  "khronos-egl",
