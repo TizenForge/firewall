@@ -79,7 +79,7 @@ The firewall filters only outgoing packets, and its rules start only when the se
 
 ## Build
 
-`nix build` makes the package `io.github.tizenforge.firewall`. To build a change with cargo and start it on the TV, run `tizenforge run . --dev`. This uses the `loader` and `platform` folders beside this one. A site with its own package IDs uses `firewall.lib.package { prefix = "org.example"; }` in its flake.
+`nix build` makes the package `io.github.tizenforge.firewall`. To build a change with cargo and start it on the TV, run `tizenforge run --root . --dev`. This uses the `loader` and `platform` folders beside this one. A site with its own package IDs uses `firewall.lib.package { prefix = "org.example"; }` in its flake.
 
 ## License
 
