@@ -3970,14 +3970,14 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-firewall-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "tizenforge-firewall-service"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "log",
@@ -3988,7 +3988,7 @@ dependencies = [
 
 [[package]]
 name = "tizenforge-firewall-ui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "log",
  "slint",
