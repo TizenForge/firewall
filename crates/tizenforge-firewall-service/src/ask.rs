@@ -9,7 +9,7 @@ use tizenforge_firewall_core::attempts::Attempts;
 use tizenforge_firewall_core::config::{Config, Verdict};
 use tizenforge_firewall_core::files;
 use tizenforge_firewall_core::process::{Identity, Table};
-use tizenforge_firewall_core::question;
+use tizenforge_firewall_core::question::{self, Asked};
 use tizenforge_packages::{AppState, ApplicationComponentType, ApplicationManager, PackageManager};
 
 /// Tizen rejects a launch while the previous question closes.
@@ -22,8 +22,7 @@ pub struct Asker {
     own: String,
     /// The packages that get no question, because they came with the TV or have no app with a window.
     silent: BTreeSet<String>,
-    /// The packages with a question, until their processes end.
-    asked: BTreeSet<String>,
+    asked: Asked,
     /// The packages that get a question after their first attempt.
     waiting: BTreeSet<String>,
     attempts: Attempts,
@@ -38,7 +37,7 @@ impl Asker {
             dialog: format!("{package}{}", question::APP),
             own: package.into(),
             silent: BTreeSet::new(),
-            asked: BTreeSet::new(),
+            asked: Asked::default(),
             waiting: BTreeSet::new(),
             attempts: Attempts::open(root)?,
             counted: None,
@@ -85,7 +84,8 @@ impl Asker {
             .collect();
         let running: BTreeSet<&str> = processes.values().copied().collect();
         // The next start of the app asks again if the user gave no answer.
-        self.asked.retain(|id| running.contains(id.as_str()));
+        // The table can hold an ended process for some time, so this looks at the process itself.
+        self.asked.retain(|pid| Path::new("/proc").join(pid.to_string()).exists());
         self.failed.retain(|id, _| running.contains(id.as_str()));
         self.silent.retain(|id| running.contains(id.as_str()));
         let open = |id: &str| id != self.own && !self.asked.contains(id) && config.verdict(id, false) == Verdict::Ask;
@@ -125,13 +125,13 @@ impl Asker {
             }
         }
         self.attempts.gather(&processes, table);
-        if let Err(e) = self.open(app, folder) {
+        if let Err(e) = self.open(app, folder, &processes) {
             log::warn!("firewall: cannot ask: {e}");
         }
     }
 
     /// Asks about the app in the foreground if it tried to use the network. An attempt from the background waits for this.
-    fn open(&mut self, app: &Application, folder: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    fn open(&mut self, app: &Application, folder: &Path, processes: &BTreeMap<u32, &str>) -> Result<(), Box<dyn std::error::Error>> {
         let tried = self.attempts.tried();
         if tried.is_empty() {
             return Ok(());
@@ -144,7 +144,7 @@ impl Asker {
         else {
             return Ok(());
         };
-        self.asked.insert(id.clone());
+        self.asked.insert(&id, processes.iter().filter(|(_, package)| **package == id).map(|(&pid, _)| pid).collect());
         files::replace(folder, question::FILE, &id, false)?;
         self.launch(app, id)
     }
