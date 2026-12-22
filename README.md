@@ -28,7 +28,7 @@ Firewall filters outgoing traffic. Other devices can still reach your TV. See [L
 Use the switch to stop filtering and keep your rules. Uninstalling deletes the rules. Restart the TV after removal if filtering was on. Active rules can remain until then.
 
 ```sh
-tizenforge uninstall io.github.tizenforge.firewall --root
+tizenforge uninstall firewall --root
 ```
 
 ## On and Off
