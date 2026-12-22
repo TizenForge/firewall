@@ -1,0 +1,148 @@
+export struct AppCard {
+    label: string,
+    letter: string,
+    icon: image,
+    has-icon: bool,
+    // The colour behind the logo.
+    face: color,
+    // The icon is a picture up to its edge.
+    whole: bool,
+}
+
+export struct Lane {
+    // 0 an app with its icon, 1 a name with a count, 2 a package or a program
+    kind: int,
+    card: AppCard,
+    count: string,
+    // The shared start of the name.
+    before: string,
+    name: string,
+    sub: string,
+    // 0 none, 1 closed, 2 open
+    arrow: int,
+    // 0 blocked, 1 online, 2 blocked with exceptions
+    state: int,
+    tried: bool,
+    // The rest of a time limit, after the word Online.
+    left: string,
+    note: string,
+    important: bool,
+    depth: int,
+    // The title above the row.
+    heading: string,
+    y: int,
+}
+
+export global Look {
+    out property <duration> focus: 160ms;
+    out property <duration> scroll: 220ms;
+    out property <duration> slide: 240ms;
+    // A line on its way through the wall.
+    out property <duration> cross: 420ms;
+    out property <color> accent: #ff8a55;
+    out property <length> margin: 96px;
+    out property <string> font: "Lexend Deca";
+    out property <color> ink: #0b0d11;
+    out property <color> soft: #ffffffb8;
+    out property <color> faint: #ffffff80;
+    out property <color> line: #ffffff1f;
+    out property <color> panel: #1b1f27;
+    out property <color> online: #9cc3ff;
+    out property <color> wall: #ff753a;
+    // The two sides of the wall.
+    out property <color> inside: #0d0f13;
+    out property <color> outside: #1a212d;
+}
+
+// A line of text with its baseline at `baseline`.
+export component Line inherits Text {
+    in property <length> baseline;
+    y: self.baseline - self.font-size * 0.8;
+    height: self.font-size * 1.4;
+    vertical-alignment: top;
+    font-family: Look.font;
+    color: white;
+}
+
+component Mark inherits Path {
+    in property <color> ink: white;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    stroke: root.ink;
+    stroke-width: 2px;
+    stroke-line-cap: round;
+    stroke-line-join: round;
+}
+
+export component Gear inherits Mark {
+    width: 34px;
+    height: 34px;
+    commands: "M9 4 L10 2 H14 L15 4 L17 5 L20 5 L22 9 L20 11 V13 L22 15 L20 19 H17 L15 20 L14 22 H10 L9 20 L7 19 H4 L2 15 L4 13 V11 L2 9 L4 5 H7 Z M16 12 A4 4 0 1 1 8 12 A4 4 0 1 1 16 12";
+}
+
+export component Chevron inherits Mark {
+    width: 22px;
+    height: 22px;
+    stroke-width: 2.5px;
+    commands: "M9 5 L16 12 L9 19";
+}
+
+export component Check inherits Mark {
+    width: 24px;
+    height: 24px;
+    stroke-width: 3px;
+    commands: "M4 12 L10 18 L20 6";
+}
+
+export component Switch {
+    in property <bool> checked;
+    in property <bool> focused;
+    width: 58px;
+    height: 32px;
+    Rectangle {
+        border-radius: 16px;
+        background: root.focused ? (root.checked ? Look.ink : #0b0d1138) : (root.checked ? Look.accent : #ffffff30);
+        Rectangle {
+            x: root.checked ? 30px : 4px;
+            width: 24px;
+            height: 24px;
+            border-radius: 12px;
+            background: !root.focused && root.checked ? Look.ink : white;
+            animate x { duration: Look.focus; easing: ease-out; }
+        }
+    }
+}
+
+// A view that fades in and out.
+export component Layer {
+    in property <bool> shown;
+    out property <float> o: root.shown ? 1 : 0;
+    animate o { duration: Look.slide; easing: ease-out; }
+    width: 100%;
+    height: 100%;
+    opacity: root.o;
+    visible: root.o > 0.01;
+    @children
+}
+
+// The logo on its colour, or the first letter of the name.
+export component Badge inherits Rectangle {
+    in property <AppCard> data;
+    border-radius: root.width * 0.24;
+    background: root.data.face;
+    clip: true;
+    if root.data.has-icon: Image {
+        width: root.data.whole ? 100% : 68%;
+        height: self.width;
+        source: root.data.icon;
+        image-fit: contain;
+        image-rendering: smooth;
+    }
+    if !root.data.has-icon: Text {
+        text: root.data.letter;
+        font-family: Look.font;
+        font-size: root.width * 0.46;
+        font-weight: 600;
+        color: white;
+    }
+}

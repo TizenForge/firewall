@@ -1,0 +1,27 @@
+# name | lines of firewall.conf with ; between them, or nothing for the first start | keys
+off            | |
+off-gear       | | up
+first          | | ok
+on             | mode on; allow RULES |
+end            | mode on; allow RULES | down down down down down down down down down down down down down down down down down down
+allowed        | mode on; allow RULES | down ok
+tabs           | mode on; allow RULES | up right
+switch         | mode on; allow RULES | up right right right
+tv             | mode on; allow RULES | up right down
+tree           | mode on; allow RULES | up right down ok down right down
+tree-long      | mode on; allow RULES; extra | up right down ok down right down down down down down down down down down down down down down
+tree-closed    | mode on; allow RULES | up right down ok down right down left left
+others         | mode on; allow RULES | up right down down down ok down
+rule           | mode on; allow RULES | up right down ok down right down hold
+rule-wide      | mode on; allow RULES | up right down ok down right down hold right
+rule-own       | mode on; allow RULES | down hold
+rule-tv        | mode on; allow RULES | up right down down down hold
+rule-program   | mode on; allow RULES | up right down down down down hold
+hour           | mode on; allow RULES | down hold up up ok
+rule-hour      | mode on; allow RULES | up right down ok down right down hold up up ok hold
+tried          | mode on; allow RULES | up right right down
+tried-allowed  | mode on; allow RULES | up right right down ok down
+tried-none     | mode off; block org.tizen.*; allow cm.*; allow com.* | ok up right right down
+settings       | mode on; allow RULES | up right right right right ok
+problem        | mode on; allow RULES; silent |
+problem-off    | mode off; silent |

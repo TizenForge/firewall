@@ -1,0 +1,15 @@
+#!/bin/sh
+# Renders the scenes of scenes.txt. use: preview/run <fixtures> <out folder> [scene name...]
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+fixtures=$(realpath "$1")
+out=$(realpath -m "$2")
+shift 2
+fonts=$(nix build --no-link --print-out-paths --inputs-from "$here/.." nixpkgs#lexend)/share/fonts/truetype/lexend/deca
+cd "$here"
+# The lock file stays in this folder, also with a .cargo/config.toml that moves it.
+cargo build --config "resolver.lockfile-path='$here/Cargo.lock'"
+export SLINT_FONT_PATH="$fonts/LexendDeca-Regular.ttf:$fonts/LexendDeca-SemiBold.ttf"
+export SLINT_BACKEND=winit-femtovg WINIT_UNIX_BACKEND=x11 LIBGL_ALWAYS_SOFTWARE=1
+unset WAYLAND_DISPLAY
+exec xvfb-run -a -s '-screen 0 1920x1080x24' "${CARGO_TARGET_DIR:-target}/debug/firewall-preview" "$fixtures" "$here/scenes.txt" "$out" "$@"

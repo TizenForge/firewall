@@ -1,0 +1,747 @@
+import { Look, Line, Gear, Chevron, Check, Switch, Layer, Badge, AppCard, Lane } from "parts.slint";
+export { AppCard, Lane }
+
+export struct Scope {
+    name: string,
+    size: string,
+}
+
+export struct ChoiceRow {
+    label: string,
+    note: string,
+    active: bool,
+}
+
+export struct RuleRow {
+    name: string,
+    rule: string,
+    // 0 block, 1 allow, 2 nothing
+    kind: int,
+    wins: bool,
+}
+
+// One app or name, and its line to the wall. The line goes through the wall when the app is online.
+component LaneRow inherits Rectangle {
+    in property <Lane> lane;
+    in property <bool> focused;
+    in property <bool> jump;
+    in property <length> wall;
+    in property <string> act;
+    in property <string> hint;
+
+    property <color> fg: self.focused ? Look.ink : lane.state == 0 ? #ffffffd8 : white;
+    property <color> fg2: self.focused ? #0b0d11b0 : #ffffff90;
+    property <color> stroke: lane.state == 1 ? Look.online : #5b6473;
+    property <length> thick: self.focused ? 6px : 4px;
+    property <length> mid: self.height / 2;
+    property <float> lit: lane.state == 1 ? 1 : 0;
+    animate lit { duration: root.jump ? 0ms : Look.cross; easing: ease-in-out; }
+
+    HorizontalLayout {
+        x: Look.margin - 18px + root.lane.depth * 48px;
+        width: root.wall - 3px - self.x;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        spacing: 20px;
+        Rectangle {
+            horizontal-stretch: 0;
+            border-radius: 22px;
+            background: root.focused ? white : transparent;
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 26px;
+                spacing: 20px;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 60px;
+                        height: 60px;
+                        if root.lane.kind == 0: Badge {
+                            data: root.lane.card;
+                            opacity: root.focused ? 1 : 0.6 + 0.4 * root.lit;
+                        }
+                        if root.lane.kind == 1: Rectangle {
+                            border-radius: 14px;
+                            border-width: 2px;
+                            border-color: root.focused ? #0b0d1159 : #ffffff40;
+                            Text {
+                                text: root.lane.count;
+                                font-family: Look.font;
+                                font-size: 24px;
+                                font-weight: 600;
+                                color: root.fg;
+                            }
+                        }
+                        if root.lane.kind == 2: Rectangle {
+                            width: 12px;
+                            height: 12px;
+                            border-radius: 6px;
+                            background: root.focused ? Look.ink : #ffffff59;
+                        }
+                    }
+                }
+                VerticalLayout {
+                    alignment: center;
+                    HorizontalLayout {
+                        alignment: start;
+                        if root.lane.before != "": Text {
+                            text: root.lane.before;
+                            font-family: Look.font;
+                            font-size: 27px;
+                            color: root.fg2;
+                        }
+                        Text {
+                            text: root.lane.name;
+                            font-family: Look.font;
+                            font-size: 27px;
+                            font-weight: 600;
+                            color: root.fg;
+                        }
+                    }
+                    if root.lane.sub != "": Text {
+                        text: root.lane.sub;
+                        font-family: Look.font;
+                        font-size: 20px;
+                        color: root.fg2;
+                    }
+                }
+                if root.lane.arrow > 0: VerticalLayout {
+                    alignment: center;
+                    Chevron {
+                        ink: root.fg;
+                        transform-rotation: root.lane.arrow == 2 ? 90deg : 0deg;
+                    }
+                }
+            }
+        }
+        Rectangle {
+            horizontal-stretch: 1;
+            min-width: 20px;
+            clip: true;
+            if !root.lane.tried: Rectangle {
+                height: root.thick;
+                border-radius: self.height / 2;
+                background: root.stroke;
+            }
+            // The attempts end at the wall.
+            if root.lane.tried: Rectangle {
+                for i in 42: Rectangle {
+                    x: parent.width - (i + 1) * 22px;
+                    width: root.thick + 2px;
+                    height: self.width;
+                    border-radius: self.width / 2;
+                    background: Look.wall;
+                    opacity: max(0.05, 1 - i * 22px / max(1px, parent.width));
+                }
+            }
+        }
+        if root.lane.note != "": Text {
+            vertical-alignment: center;
+            text: root.lane.note;
+            font-family: Look.font;
+            font-size: 22px;
+            color: root.lane.tried || root.lane.important ? Look.accent : Look.soft;
+        }
+        if root.lane.note != "": Rectangle {
+            width: 40px;
+            Rectangle {
+                height: root.thick;
+                background: root.lane.tried ? Look.wall : root.stroke;
+            }
+        }
+    }
+
+    // The gate.
+    Rectangle {
+        x: root.wall - 3px;
+        y: root.mid - self.height / 2;
+        width: 3px;
+        height: 52px * root.lit;
+        background: Look.inside;
+    }
+    Rectangle {
+        x: root.wall;
+        y: root.mid - self.height / 2;
+        width: 3px;
+        height: 52px * root.lit;
+        background: Look.outside;
+    }
+    Rectangle {
+        x: root.wall - 9px;
+        y: root.mid - self.height / 2;
+        width: 12px;
+        height: 40px * (1 - root.lit);
+        border-radius: 4px;
+        background: Look.wall;
+    }
+    Rectangle {
+        x: root.wall - 5px;
+        y: root.mid - self.height / 2;
+        width: 118px * root.lit;
+        height: root.thick;
+        background: Look.online;
+    }
+    Rectangle {
+        x: root.wall + 110px;
+        y: root.mid - self.height / 2;
+        width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background: Look.online;
+        opacity: max(0, root.lit * 3 - 2);
+    }
+    if root.lane.state == 2: Rectangle {
+        x: root.wall + 3px;
+        for i in 6: Rectangle {
+            x: i * 18px;
+            y: root.mid - 2px;
+            width: 10px;
+            height: 4px;
+            background: Look.online;
+        }
+        Rectangle {
+            x: 107px;
+            y: root.mid - 7px;
+            width: 14px;
+            height: 14px;
+            border-radius: 7px;
+            border-width: 3px;
+            border-color: Look.online;
+        }
+    }
+
+    if !root.focused && root.lane.state == 1: Line {
+        x: root.wall + 152px;
+        baseline: root.mid + 8px;
+        text: "Online" + root.lane.left;
+        font-size: 24px;
+        opacity: root.lit;
+    }
+    if root.focused: Rectangle {
+        x: root.wall + 152px;
+        Rectangle {
+            x: 0;
+            y: root.mid - 35px;
+            width: 50px;
+            height: 32px;
+            border-radius: 8px;
+            border-width: 2px;
+            border-color: white;
+            Text {
+                text: "OK";
+                font-family: Look.font;
+                font-size: 18px;
+                font-weight: 600;
+                color: white;
+            }
+        }
+        Line {
+            x: 62px;
+            baseline: root.mid - 11px;
+            text: root.act;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        Line {
+            x: 0;
+            baseline: root.mid + 26px;
+            text: root.hint;
+            font-size: 20px;
+            color: Look.soft;
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    width: 1920px;
+    height: 1080px;
+    title: "Firewall";
+    background: Look.inside;
+    forward-focus: keys;
+
+    in property <bool> on;
+    // 0 the list or the button, 1 the switch, 2 the gear, 3 the tabs
+    in property <int> focus-area;
+    in property <int> tab;
+    in property <[int]> counts;
+    in property <[Lane]> rows;
+    in property <int> index;
+    in property <int> scroll;
+    // The next change has no animation.
+    in property <bool> jump;
+    in property <string> act;
+    in property <string> hint;
+    // The end of the rows and the text there.
+    in property <int> end;
+    in property <string> end-note;
+    in property <string> problem;
+    in property <image> logo;
+
+    in property <bool> settings-open;
+    in property <bool> wifi-waits;
+
+    in property <bool> panel-open;
+    in property <string> rule-name;
+    in property <string> rule-note;
+    in property <[Scope]> scopes;
+    in property <int> scope;
+    in property <[ChoiceRow]> choices;
+    in property <int> choice;
+    in property <string> rules-title;
+    in property <[RuleRow]> rules;
+
+    callback key(string, bool);
+    callback key-up(string);
+
+    property <bool> plain: !root.panel-open && !root.settings-open;
+    property <length> wall: 1200px;
+
+    Layer {
+        shown: root.on;
+        Rectangle {
+            x: root.wall;
+            width: root.width - root.wall;
+            background: Look.outside;
+        }
+        Rectangle {
+            x: root.wall - 3px;
+            width: 6px;
+            background: Look.wall;
+        }
+        list := Rectangle {
+            property <length> top: root.scroll * 1px;
+            animate top { duration: root.jump ? 0ms : Look.scroll; easing: ease-out; }
+            y: 156px;
+            height: root.height - self.y;
+            clip: true;
+            // Only the rows near the screen have elements.
+            for lane[i] in root.rows: Rectangle {
+                y: 8px + lane.y * 1px - list.top;
+                height: 92px;
+                if lane.y > root.scroll - 1000 && lane.y < root.scroll + 2000: Rectangle {
+                    if lane.heading != "": Line {
+                        x: Look.margin;
+                        baseline: -20px;
+                        text: lane.heading;
+                        font-size: 24px;
+                        font-weight: 600;
+                        color: Look.soft;
+                    }
+                    LaneRow {
+                        lane: lane;
+                        focused: i == root.index && root.plain && root.focus-area == 0;
+                        jump: root.jump;
+                        wall: root.wall;
+                        act: root.act;
+                        hint: root.hint;
+                    }
+                }
+            }
+            if root.end-note != "": Line {
+                x: Look.margin;
+                baseline: root.end * 1px - list.top + 56px;
+                text: root.end-note;
+                font-size: 24px;
+                color: Look.soft;
+            }
+        }
+        // More rows follow below the screen.
+        Rectangle {
+            y: root.height - self.height;
+            height: 100px;
+            visible: root.end - root.scroll > 916;
+            Rectangle {
+                x: 0;
+                width: root.wall - 12px;
+                background: @linear-gradient(180deg, #0d0f1300 0%, #0d0f13 100%);
+            }
+            Rectangle {
+                x: root.wall + 3px;
+                width: root.width - self.x;
+                background: @linear-gradient(180deg, #1a212d00 0%, #1a212d 100%);
+            }
+        }
+        HorizontalLayout {
+            x: Look.margin - 26px;
+            y: 54px;
+            height: 60px;
+            alignment: start;
+            spacing: 8px;
+            for name[i] in ["Your apps", "On the TV", "Tried to connect"]: Rectangle {
+                property <bool> focused: root.plain && root.focus-area == 3 && root.tab == i;
+                border-radius: 30px;
+                background: self.focused ? white : root.tab == i ? #ffffff24 : transparent;
+                animate background { duration: Look.focus; easing: ease-out; }
+                HorizontalLayout {
+                    padding-left: 26px;
+                    padding-right: 26px;
+                    spacing: 12px;
+                    Text {
+                        vertical-alignment: center;
+                        text: name;
+                        font-family: Look.font;
+                        font-size: 28px;
+                        font-weight: root.tab == i ? 600 : 400;
+                        color: focused ? Look.ink : root.tab == i ? white : Look.soft;
+                    }
+                    Text {
+                        vertical-alignment: center;
+                        text: root.counts[i];
+                        font-family: Look.font;
+                        font-size: 22px;
+                        color: focused ? #0b0d11b0 : i == 2 && root.counts[i] > 0 ? Look.accent : Look.faint;
+                    }
+                }
+            }
+        }
+        // The gate in the wall switches the firewall off.
+        Rectangle {
+            property <bool> focused: root.plain && root.focus-area == 1;
+            x: root.wall - self.width / 2;
+            y: 48px;
+            width: 176px;
+            height: 72px;
+            border-radius: 36px;
+            background: self.focused ? white : #2a2023;
+            border-width: self.focused ? 0px : 3px;
+            border-color: Look.wall;
+            animate background { duration: Look.focus; easing: ease-out; }
+            Line {
+                x: 32px;
+                baseline: 44px;
+                text: "On";
+                font-size: 26px;
+                font-weight: 600;
+                color: parent.focused ? Look.ink : white;
+            }
+            Switch {
+                x: 88px;
+                checked: true;
+                focused: parent.focused;
+            }
+        }
+    }
+
+    Rectangle {
+        property <bool> focused: root.plain && root.focus-area == 2;
+        x: root.width - Look.margin - self.width;
+        y: 48px;
+        width: 72px;
+        height: 72px;
+        border-radius: 36px;
+        background: self.focused ? white : #ffffff14;
+        animate background { duration: Look.focus; easing: ease-out; }
+        Gear {
+            ink: parent.focused ? Look.ink : white;
+        }
+    }
+
+    // Without the firewall there is no wall.
+    Layer {
+        shown: !root.on;
+        Image {
+            y: 296px;
+            width: 176px;
+            height: 176px;
+            source: root.logo;
+            image-fit: contain;
+        }
+        Line {
+            width: 100%;
+            baseline: 560px;
+            horizontal-alignment: center;
+            text: "The firewall is off";
+            font-size: 44px;
+            font-weight: 600;
+        }
+        Line {
+            width: 100%;
+            baseline: 612px;
+            horizontal-alignment: center;
+            text: "All apps can use the network. Turn it on to choose the apps.";
+            font-size: 26px;
+            color: Look.soft;
+        }
+        Rectangle {
+            property <bool> focused: root.plain && root.focus-area == 0;
+            y: 676px;
+            width: 260px;
+            height: 80px;
+            border-radius: 40px;
+            background: self.focused ? white : #ffffff1f;
+            animate background { duration: Look.focus; easing: ease-out; }
+            Text {
+                text: "Turn on";
+                font-family: Look.font;
+                font-size: 28px;
+                font-weight: 600;
+                color: parent.focused ? Look.ink : white;
+            }
+        }
+    }
+
+    // Between the switch and the gear, or below the button when the firewall is off.
+    Rectangle {
+        x: root.on ? 1316px : (root.width - self.width) / 2;
+        y: root.on ? 40px : 820px;
+        width: root.on ? 412px : 1000px;
+        height: 88px;
+        opacity: root.problem == "" ? 0 : 1;
+        Text {
+            width: 100%;
+            height: 100%;
+            horizontal-alignment: root.on ? left : center;
+            vertical-alignment: center;
+            text: root.problem;
+            font-family: Look.font;
+            font-size: 21px;
+            color: Look.accent;
+            wrap: word-wrap;
+            overflow: elide;
+        }
+    }
+
+    Layer {
+        shown: root.settings-open;
+        Rectangle {
+            background: #000000a0;
+        }
+        Rectangle {
+            x: root.width - self.width;
+            width: 720px;
+            background: Look.panel;
+            Line {
+                x: 56px;
+                baseline: 126px;
+                text: "Settings";
+                font-size: 44px;
+                font-weight: 600;
+            }
+            Rectangle {
+                x: 32px;
+                y: 176px;
+                width: parent.width - 64px;
+                height: 76px;
+                border-radius: 18px;
+                background: white;
+                Line {
+                    x: 24px;
+                    baseline: 48px;
+                    text: "WiFi waits for the firewall";
+                    font-size: 27px;
+                    font-weight: 600;
+                    color: Look.ink;
+                }
+                Switch {
+                    x: parent.width - 24px - self.width;
+                    checked: root.wifi-waits;
+                    focused: true;
+                }
+            }
+            Text {
+                x: 56px;
+                y: 276px;
+                width: parent.width - 112px;
+                text: "WiFi stays off at each start of the TV until the firewall runs. Switch this off before you remove the firewall.";
+                font-family: Look.font;
+                font-size: 22px;
+                color: Look.soft;
+                wrap: word-wrap;
+            }
+        }
+    }
+
+    Layer {
+        shown: root.panel-open;
+        Rectangle {
+            background: #000000b8;
+        }
+        panel := Rectangle {
+            property <length> part: (self.width - 128px + 10px) / max(1, root.scopes.length);
+            property <length> below: root.scopes.length > 1 ? 372px : 288px;
+            x: root.width - self.width;
+            width: 1060px;
+            background: Look.panel;
+            Line {
+                x: 64px;
+                baseline: 96px;
+                text: "Rule for";
+                font-size: 26px;
+                color: Look.soft;
+            }
+            Rectangle {
+                x: 64px;
+                y: 116px;
+                width: parent.width - 128px;
+                height: 132px;
+                border-radius: 28px;
+                background: #ffffff14;
+                if root.scope > 0: Chevron {
+                    x: 28px;
+                    transform-rotation: 180deg;
+                }
+                if root.scope + 1 < root.scopes.length: Chevron {
+                    x: parent.width - 28px - self.width;
+                }
+                VerticalLayout {
+                    x: 72px;
+                    width: parent.width - 144px;
+                    alignment: center;
+                    spacing: 4px;
+                    Text {
+                        horizontal-alignment: center;
+                        text: root.rule-name;
+                        font-family: Look.font;
+                        font-size: 36px;
+                        font-weight: 600;
+                        color: white;
+                        overflow: elide;
+                    }
+                    if root.rule-note != "": Text {
+                        horizontal-alignment: center;
+                        text: root.rule-note;
+                        font-family: Look.font;
+                        font-size: 22px;
+                        color: Look.soft;
+                        overflow: elide;
+                    }
+                }
+            }
+            for item[i] in root.scopes: Rectangle {
+                visible: root.scopes.length > 1;
+                x: 64px + i * panel.part;
+                y: 272px;
+                width: panel.part - 10px;
+                height: 80px;
+                Rectangle {
+                    y: 0;
+                    height: 5px;
+                    background: i == root.scope ? Look.wall : #ffffff2e;
+                }
+                Line {
+                    x: 0;
+                    width: parent.width;
+                    overflow: elide;
+                    baseline: 38px;
+                    text: item.name;
+                    font-size: 22px;
+                    font-weight: i == root.scope ? 600 : 400;
+                    color: i == root.scope ? white : Look.soft;
+                }
+                Line {
+                    x: 0;
+                    baseline: 66px;
+                    text: item.size;
+                    font-size: 20px;
+                    color: Look.faint;
+                }
+            }
+            for item[i] in root.choices: Rectangle {
+                property <bool> focused: i == root.choice;
+                x: 64px;
+                y: panel.below + i * 76px;
+                width: parent.width - 128px;
+                height: 68px;
+                border-radius: 18px;
+                background: self.focused ? white : transparent;
+                HorizontalLayout {
+                    padding-left: 28px;
+                    padding-right: 28px;
+                    spacing: 20px;
+                    Text {
+                        horizontal-stretch: 1;
+                        vertical-alignment: center;
+                        text: item.label;
+                        font-family: Look.font;
+                        font-size: 28px;
+                        font-weight: focused ? 600 : 400;
+                        color: focused ? Look.ink : white;
+                    }
+                    if item.note != "": Text {
+                        vertical-alignment: center;
+                        text: item.note;
+                        font-family: Look.font;
+                        font-size: 22px;
+                        color: focused ? #0b0d11b0 : Look.soft;
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Check {
+                            opacity: item.active ? 1 : 0;
+                            ink: focused ? Look.ink : Look.accent;
+                        }
+                    }
+                }
+            }
+            if root.rules.length > 0: Line {
+                x: 64px;
+                baseline: 724px;
+                text: root.rules-title;
+                font-size: 26px;
+                font-weight: 600;
+            }
+            if root.rules.length > 0: Line {
+                x: 64px;
+                width: parent.width - 128px;
+                horizontal-alignment: right;
+                baseline: 724px;
+                text: "The longest name with a rule wins";
+                font-size: 20px;
+                color: Look.faint;
+            }
+            for item[i] in root.rules: Rectangle {
+                property <color> ink: item.kind == 1 ? Look.online : item.kind == 0 ? Look.wall : #5b6473;
+                x: 64px;
+                y: 752px + i * 56px;
+                width: parent.width - 128px;
+                height: 56px;
+                if i + 1 < root.rules.length: Rectangle {
+                    x: 15px;
+                    y: 28px;
+                    width: 2px;
+                    height: 56px;
+                    background: #ffffff2e;
+                }
+                Rectangle {
+                    x: 6px;
+                    width: 20px;
+                    height: 20px;
+                    border-radius: 10px;
+                    border-width: 3px;
+                    border-color: parent.ink;
+                    background: item.wins ? parent.ink : Look.panel;
+                }
+                Line {
+                    x: 48px;
+                    width: parent.width - 200px;
+                    overflow: elide;
+                    baseline: 36px;
+                    text: item.name;
+                    font-size: 24px;
+                    font-weight: item.wins ? 600 : 400;
+                    color: item.wins ? white : Look.soft;
+                }
+                Line {
+                    width: parent.width;
+                    horizontal-alignment: right;
+                    baseline: 36px;
+                    text: item.rule;
+                    font-size: 22px;
+                    font-weight: item.wins ? 600 : 400;
+                    color: item.wins ? white : Look.faint;
+                }
+            }
+        }
+    }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            root.key(event.text, event.repeat);
+            accept
+        }
+        key-released(event) => {
+            root.key-up(event.text);
+            accept
+        }
+    }
+}

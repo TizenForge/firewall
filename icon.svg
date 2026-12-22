@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64">
+  <title>TizenForge · firewall</title>
+  <rect rx="12" width="64" height="64" fill="#16181C"/>
+  <g fill="#FF591A">
+    <path fill-rule="evenodd" d="M11 18L32 10L53 18V25H11Z M11 29H24L16 39H13Q11 35 11 29Z M29 29H39L31 39H21Z M44 29H53Q53 35 51 39H36Z M15 43H49Q44 51 32 55Q20 51 15 43Z"/>
+  </g>
+</svg>
