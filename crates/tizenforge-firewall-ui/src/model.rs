@@ -22,8 +22,9 @@ const PROGRAMS: [(&str, &str, &str); 7] = [
 ];
 
 /// Why the apps of TizenForge use the network. Only the firewall gives a reason, because an app could give a false one.
-const REASONS: [(&str, &str); 2] = [
-    ("io.github.tizenforge.system", "It sets the clock. Without it, the time can be wrong."),
+const REASONS: [(&str, &str); 3] = [
+    ("io.github.tizenforge.system", "It compares the clock with a time server when the TV has no root."),
+    ("io.github.tizenforge.system.root", "It sets the clock. Without it, the time can be wrong."),
     ("io.github.tizenforge.launcher", "It loads the wallpapers that you add with a link."),
 ];
 
