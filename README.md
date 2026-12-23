@@ -10,10 +10,9 @@ Decide which apps can send data from your Samsung TV. When a new app tries to co
 
 ## Install Firewall
 
-Use a Linux PC and the [TizenForge CLI](https://github.com/TizenForge/tizenforge#getting-started). Firewall needs root to install, run and uninstall. You can keep Samsung Home.
+Use a Linux PC and the [TizenForge CLI](https://github.com/TizenForge/tizenforge#getting-started). Firewall needs root to install, run and uninstall. You can keep Samsung Home. The first install asks for the TV address and checks the TV.
 
 ```sh
-tizenforge check
 tizenforge install firewall
 ```
 
