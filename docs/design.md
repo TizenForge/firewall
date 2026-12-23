@@ -1,6 +1,10 @@
 # Design
 
-The [README](../README.md) describes the use, and [Limits](limits.md) describes what the firewall does not cover.
+The [README](../README.md) describes the use, [Rules and settings](rules.md) describes `firewall.conf`, and [Limits](limits.md) describes what the firewall does not cover.
+
+## Apps of the package
+
+The service `io.github.tizenforge.firewall` owns the rules. The settings screen is `io.github.tizenforge.firewall.ui`. The app `io.github.tizenforge.firewall.ask` shows the question about a new app. The apps have the metadata `http://samsung.com/tv/metadata/use.network` set to `false`, so the TV opens them without a network connection.
 
 ## Rules
 
