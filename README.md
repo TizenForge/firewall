@@ -63,7 +63,7 @@ The firewall app changes all these rules with the remote. When the firewall is `
 Up from the first row goes to the tabs. The switch of the firewall and the settings are to the right of them.
 
 - `Your apps` has the packages that did not come with the TV, with their package IDs.
-- `On the TV` has the other packages as a tree of their names, for example `com.samsung.*` and then `com.samsung.tv.*`. Below them are the system programs and the SSH server `io.github.tizenforge.sshd`.
+- `On the TV` has the other packages as a tree of their names, for example `com.samsung.*` and then `com.samsung.tv.*`. Below them are the system programs and the SSH servers `io.github.tizenforge.sshd.user` and `io.github.tizenforge.sshd.root`.
 - `Tried to connect` has everything that tried to use the network without access.
 
 The keys do this:

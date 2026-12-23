@@ -7,17 +7,18 @@ use tizenforge_packages::ApplicationManager;
 /// The IDs of the rows that are not apps. No package can have these IDs.
 pub const PRELOADED: &str = "@preloaded";
 
-/// The SSH server of TizenForge. It has no icon in the app list, so the services show it.
-const SSHD: &str = "io.github.tizenforge.sshd";
+/// The SSH packages of TizenForge. The services show them, and not the list of the apps.
+const SSH: [&str; 2] = ["io.github.tizenforge.sshd.user", "io.github.tizenforge.sshd.root"];
 
 /// The system programs and services with a name for the user, and their use.
-const PROGRAMS: [(&str, &str, &str); 6] = [
+const PROGRAMS: [(&str, &str, &str); 7] = [
     ("/usr/sbin/connmand", "Network connection", "Gets the network address of the TV"),
     ("/usr/sbin/vd-net-config", "Clock", "Sets the clock at the start"),
     ("/usr/bin/sc_init_instance", "Secure clock", "Sets the secure clock for protected videos"),
     ("/usr/sbin/sdbd", "Developer connection", "Runs the commands from sdb and tizenforge"),
     ("/usr/bin/muse-server", "Media player", "Plays the videos of some apps"),
-    (SSHD, "Remote shell (SSH)", "Runs the commands of SSH sessions"),
+    (SSH[0], "SSH (User)", "Runs the commands of SSH sessions without root"),
+    (SSH[1], "SSH (Root)", "Runs the commands of SSH sessions with root"),
 ];
 
 /// Why the apps of TizenForge use the network. Only the firewall gives a reason, because an app could give a false one.
@@ -121,7 +122,7 @@ impl Apps {
 
     /// The packages that did not come with the TV.
     pub fn own(&self) -> Vec<String> {
-        let mut ids: Vec<String> = self.apps.keys().filter(|id| *id != SSHD && !self.of_tv(id)).cloned().collect();
+        let mut ids: Vec<String> = self.apps.keys().filter(|id| !SSH.contains(&id.as_str()) && !self.of_tv(id)).cloned().collect();
         ids.sort_by_cached_key(|id| (self.label(id).to_lowercase(), id.clone()));
         ids
     }
@@ -133,7 +134,7 @@ impl Apps {
 
     /// The programs with a name first, then the ones that the firewall found.
     pub fn services(&self, config: &Config, seen: &BTreeSet<String>) -> Vec<String> {
-        let known = PROGRAMS.iter().map(|(id, ..)| id.to_string()).filter(|id| id != SSHD || self.apps.contains_key(SSHD));
+        let known = PROGRAMS.iter().map(|(id, ..)| id.to_string()).filter(|id| !SSH.contains(&id.as_str()) || self.apps.contains_key(id));
         let mut ids: Vec<String> = known.collect();
         let other: BTreeSet<String> = config.programs.iter().chain(seen).filter(|id| id.starts_with('/')).cloned().collect();
         ids.extend(other.into_iter().filter(|id| !PROGRAMS.iter().any(|(known, ..)| known == id)));
