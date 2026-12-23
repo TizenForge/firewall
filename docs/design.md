@@ -17,7 +17,7 @@ The chain `TF_FIREWALL` is the first rule of `OUTPUT` for IPv4 and IPv6. It lets
 - the loopback interface
 - the group of the selected apps
 - the answers of servers from the shared group
-- the answers of sshd (TCP port 22) and sdbd (TCP port 26101)
+- the answers of SSH (Root) (TCP port 22) and sdbd (TCP port 26101). SSH (User) on port 2222 has no exception, so the user must allow it
 - the SYN-ACK packets of TCP, because the kernel sends them before a full socket exists and the `cgroup` match does not see the group of the server
 - DHCP, and for IPv6 the neighbour and router discovery
 - the answer to a ping, but not a ping that the TV sends
@@ -59,7 +59,7 @@ When the counter of an app rises and the app is in the foreground, the service w
 
 The service does not hold the first connection of the app. A test on the S90C showed that this is possible with the `REDIRECT` target, but only for TCP over IPv4: the kernel has no NAT table for IPv6, no `TPROXY` and no `NFQUEUE`.
 
-Below the name, the question shows the package ID. For System and the Launcher, it shows the reason for the access instead. The reasons are a fixed list in the firewall, because an app could give a false reason.
+Below the name, the question shows the package ID. For System and the Launcher, it shows the reason for the access instead. The list `Your apps` also shows these reasons, and the reason of System (Root), which causes no question. The reasons are a fixed list in the firewall, because an app could give a false reason.
 
 The question covers the lower part of the screen, so the user sees which app it is about.
 

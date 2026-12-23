@@ -11,7 +11,7 @@ cargo fmt --check
 
 - The owner can write the data folder. The service must not follow a link there, and it must treat `firewall.conf` as untrusted text.
 - Change the table only through `iptables-restore --noflush`, so that the chain and its jump change in one step.
-- The chain must let the answers of sshd and sdbd pass. Without them, nobody can repair the TV from the network.
+- The chain must let the answers of SSH (Root) on port 22 and of sdbd pass. Without them, nobody can repair the TV from the network.
 - Test new rules in a network namespace on the TV (`unshare -n`) before an installation.
 - The TV does not run a script file that is not signed. Send a test script through the standard input of `bash -s`.
 - SSH stops while WiFi is off. Start a test of the WiFi option with `setsid`, and give it a step that restores the profiles.

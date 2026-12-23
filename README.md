@@ -4,7 +4,7 @@
 
 Decide which apps can send data from your Samsung TV. When a new app tries to connect, use your remote to block it, allow it for an hour or allow it permanently.
 
-![Aptoide TV stops at the wall. The lines for four allowed apps cross it. Wholphin must ask first.](docs/app.jpg)
+![Aptoide TV stops at the wall. The lines for five allowed apps cross it. Wholphin must ask first.](docs/app.jpg)
 
 *The pictures show example data. App names and icons belong to their owners.*
 
@@ -62,7 +62,7 @@ The firewall app changes all these rules with the remote. When the firewall is `
 
 Up from the first row goes to the tabs. The switch of the firewall and the settings are to the right of them.
 
-- `Your apps` has the packages that did not come with the TV, with their package IDs.
+- `Your apps` has the packages that did not come with the TV, with their package IDs. For System, System (Root) and the Launcher, it shows the reason for the access instead.
 - `On the TV` has the other packages as a tree of their names, for example `com.samsung.*` and then `com.samsung.tv.*`. Below them are the system programs and the SSH servers `io.github.tizenforge.sshd.user` and `io.github.tizenforge.sshd.root`.
 - `Tried to connect` has everything that tried to use the network without access.
 
@@ -80,7 +80,7 @@ The keys do this:
 
 The service `io.github.tizenforge.firewall` owns the rules. The settings screen is `io.github.tizenforge.firewall.ui`. The app `io.github.tizenforge.firewall.ask` displays the prompt for a new app.
 
-The service moves the processes of the selected apps into a `net_cls` cgroup. A chain of iptables lets only this group, the loopback interface, DHCP, the answers of sshd and sdbd, and the first answer to a TCP connection pass. By default, the programs `connmand`, `vd-net-config`, `sc_init_instance` and `sdbd` also have network access. [Design](docs/design.md) describes the rules, the default programs and the files.
+The service moves the processes of the selected apps into a `net_cls` cgroup. A chain of iptables lets only this group, the loopback interface, DHCP, the answers of SSH (Root) and sdbd, and the first answer to a TCP connection pass. By default, the programs `connmand`, `vd-net-config`, `sc_init_instance` and `sdbd` also have network access. SSH (User) has no such exception, so allow it under `On the TV` if you use it. [Design](docs/design.md) describes the rules, the default programs and the files.
 
 The apps of the package have the metadata `http://samsung.com/tv/metadata/use.network` set to `false`, so the TV opens them without a network connection.
 
