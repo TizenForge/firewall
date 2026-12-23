@@ -16,5 +16,5 @@ cargo fmt --check
 - The TV does not run a script file that is not signed. Send a test script through the standard input of `bash -s`.
 - SSH stops while WiFi is off. Start a test of the WiFi option with `setsid`, and give it a step that restores the profiles.
 - An SSH session has the access of sshd. To test a blocked connection from SSH, first leave the group with `echo $$ > /sys/fs/cgroup/net_cls/cgroup.procs`.
-- After a change of the rules or the defaults, restart the TV with the firewall `On`, then check `date` and `tizenforge exec --root`.
+- After a change of the rules or the defaults, restart the TV with the firewall `On`, then check `date` and `tizenforge exec`.
 - Each `unsafe` block has a `// SAFETY:` comment.

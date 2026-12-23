@@ -28,7 +28,7 @@ Firewall filters outgoing traffic. Other devices can still reach your TV. See [L
 Use the switch to stop filtering and keep your rules. Uninstalling with `tizenforge uninstall` deletes the rules. If you remove Firewall in the menu of the TV while filtering is on, restart the TV. Active rules remain until then.
 
 ```sh
-tizenforge uninstall firewall --root
+tizenforge uninstall firewall
 ```
 
 ## On and Off
@@ -90,7 +90,7 @@ The option `WiFi waits for the firewall` in the settings keeps WiFi off at the s
 
 The option changes the saved WiFi networks of the TV. While the service does not run, WiFi does not connect at the start of the TV. The firewall restores the networks when you remove it or turn off its service.
 
-If WiFi does not connect at the start, select the network in the settings of the TV. This connects WiFi until the next start. To release WiFi, switch the option off in the firewall, or run `tizenforge reset`, or install the firewall again if it is not installed. The list of the changed networks is in `/var/lib/connman`, so a new installation finds it.
+If WiFi does not connect at the start, select the network in the settings of the TV. This connects WiFi until the next start. To release WiFi, switch the option off in the firewall, or run `tizenforge teardown`, or install the firewall again if it is not installed. The list of the changed networks is in `/var/lib/connman`, so a new installation finds it.
 
 ## Limits
 
